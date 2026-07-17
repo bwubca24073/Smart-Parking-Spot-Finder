@@ -1,0 +1,29 @@
+.features{
+padding:80px 50px;
+background:#0f172a;
+color:white;
+text-align:center;
+}
+
+.features h2{
+font-size:42px;
+margin-bottom:50px;
+}
+
+.feature-grid{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:30px;
+}
+
+.feature-card{
+background:#1e293b;
+padding:30px;
+border-radius:20px;
+transition:.3s;
+}
+
+.feature-card:hover{
+transform:translateY(-10px);
+background:#2563eb;
+}

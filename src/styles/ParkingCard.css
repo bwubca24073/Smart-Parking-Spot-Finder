@@ -1,0 +1,151 @@
+.cards{
+
+display:grid;
+
+grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+
+gap:35px;
+
+padding:80px 70px;
+
+background:#0b1220;
+
+}
+
+.card{
+
+background:white;
+
+border-radius:22px;
+
+overflow:hidden;
+
+box-shadow:0 20px 40px rgba(0,0,0,.18);
+
+transition:.4s;
+
+position:relative;
+
+}
+
+.card:hover{
+
+transform:translateY(-12px);
+
+box-shadow:0 30px 60px rgba(0,0,0,.28);
+
+}
+
+.card img{
+
+width:100%;
+
+height:230px;
+
+object-fit:cover;
+
+}
+
+.rating{
+
+position:absolute;
+
+top:18px;
+
+right:18px;
+
+background:#FFD700;
+
+padding:8px 14px;
+
+border-radius:30px;
+
+display:flex;
+
+gap:6px;
+
+font-weight:bold;
+
+}
+
+.card h2{
+
+padding:20px 20px 8px;
+
+font-size:24px;
+
+}
+
+.card p{
+
+padding:5px 20px;
+
+display:flex;
+
+align-items:center;
+
+gap:10px;
+
+color:#555;
+
+}
+
+.badges{
+
+display:flex;
+
+gap:12px;
+
+padding:20px;
+
+}
+
+.badges span{
+
+background:#eef5ff;
+
+color:#2563eb;
+
+padding:8px 14px;
+
+border-radius:30px;
+
+display:flex;
+
+align-items:center;
+
+gap:8px;
+
+font-weight:600;
+
+}
+
+.card button{
+
+margin:20px;
+
+width:calc(100% - 40px);
+
+padding:15px;
+
+border:none;
+
+border-radius:12px;
+
+background:linear-gradient(90deg,#2563eb,#1d4ed8);
+
+color:white;
+
+font-size:17px;
+
+font-weight:600;
+
+transition:.3s;
+
+}
+
+.card button:hover{
+
+transform:scale(1.04);
+
+}
