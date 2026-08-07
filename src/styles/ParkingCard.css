@@ -1,151 +1,331 @@
+/* ================= SECTION ================= */
+
 .cards{
 
-display:grid;
+    display:grid;
 
-grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    grid-template-columns:repeat(auto-fit,minmax(340px,1fr));
 
-gap:35px;
+    gap:40px;
 
-padding:80px 70px;
+    padding:140px 70px 90px;
 
-background:#0b1220;
+    background:#0b1220;
 
 }
 
+/* ================= CARD ================= */
+
 .card{
 
-background:white;
+    background:#ffffff;
 
-border-radius:22px;
+    border-radius:24px;
 
-overflow:hidden;
+    overflow:hidden;
 
-box-shadow:0 20px 40px rgba(0,0,0,.18);
+    transition:.4s;
 
-transition:.4s;
-
-position:relative;
+    box-shadow:0 15px 40px rgba(0,0,0,.18);
 
 }
 
 .card:hover{
 
-transform:translateY(-12px);
+    transform:translateY(-12px);
 
-box-shadow:0 30px 60px rgba(0,0,0,.28);
+    box-shadow:0 30px 70px rgba(0,0,0,.30);
+
+}
+
+/* ================= IMAGE ================= */
+
+.image-container{
+
+    position:relative;
+
+    overflow:hidden;
 
 }
 
-.card img{
+.image-container img{
 
-width:100%;
+    width:100%;
 
-height:230px;
+    height:250px;
 
-object-fit:cover;
+    object-fit:cover;
+
+    transition:.5s;
 
 }
+
+.card:hover .image-container img{
+
+    transform:scale(1.08);
+
+}
+
+/* ================= HEART ================= */
+
+.favorite{
+
+    position:absolute;
+
+    top:18px;
+
+    left:18px;
+
+    width:45px;
+
+    height:45px;
+
+    border:none;
+
+    border-radius:50%;
+
+    background:rgba(255,255,255,.92);
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    color:#ef4444;
+
+    font-size:18px;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+}
+
+.favorite:hover{
+
+    transform:scale(1.12);
+
+}
+
+/* ================= RATING ================= */
 
 .rating{
 
-position:absolute;
+    position:absolute;
 
-top:18px;
+    top:18px;
 
-right:18px;
+    right:18px;
 
-background:#FFD700;
+    display:flex;
 
-padding:8px 14px;
+    align-items:center;
 
-border-radius:30px;
+    gap:6px;
 
-display:flex;
+    padding:8px 15px;
 
-gap:6px;
+    background:#FFD700;
 
-font-weight:bold;
+    border-radius:30px;
 
-}
-
-.card h2{
-
-padding:20px 20px 8px;
-
-font-size:24px;
+    font-weight:700;
 
 }
 
-.card p{
+/* ================= AVAILABLE ================= */
 
-padding:5px 20px;
+.available{
 
-display:flex;
+    position:absolute;
 
-align-items:center;
+    bottom:18px;
 
-gap:10px;
+    left:18px;
 
-color:#555;
+    padding:8px 16px;
+
+    border-radius:30px;
+
+    background:#22c55e;
+
+    color:white;
+
+    font-size:14px;
+
+    font-weight:600;
 
 }
+
+/* ================= CONTENT ================= */
+
+.card-content{
+
+    padding:22px;
+
+}
+
+.card-content h2{
+
+    font-size:25px;
+
+    margin-bottom:12px;
+
+    color:#111827;
+
+}
+
+.location{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:8px;
+
+    color:#6b7280;
+
+    margin-bottom:10px;
+
+}
+
+.slots{
+
+    color:#16a34a;
+
+    font-weight:600;
+
+    margin-bottom:20px;
+
+}
+
+/* ================= BADGES ================= */
 
 .badges{
 
-display:flex;
+    display:flex;
 
-gap:12px;
+    flex-wrap:wrap;
 
-padding:20px;
+    gap:12px;
+
+    margin-bottom:25px;
 
 }
 
 .badges span{
 
-background:#eef5ff;
+    display:flex;
 
-color:#2563eb;
+    align-items:center;
 
-padding:8px 14px;
+    gap:8px;
 
-border-radius:30px;
+    padding:9px 15px;
 
-display:flex;
+    border-radius:30px;
 
-align-items:center;
+    background:#eef5ff;
 
-gap:8px;
+    color:#2563eb;
 
-font-weight:600;
+    font-weight:600;
 
-}
-
-.card button{
-
-margin:20px;
-
-width:calc(100% - 40px);
-
-padding:15px;
-
-border:none;
-
-border-radius:12px;
-
-background:linear-gradient(90deg,#2563eb,#1d4ed8);
-
-color:white;
-
-font-size:17px;
-
-font-weight:600;
-
-transition:.3s;
+    font-size:14px;
 
 }
 
-.card button:hover{
+/* ================= PRICE ================= */
 
-transform:scale(1.04);
+.price{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    gap:20px;
+
+}
+
+.price small{
+
+    color:#9ca3af;
+
+    font-size:13px;
+
+}
+
+.price h3{
+
+    margin-top:4px;
+
+    color:#2563eb;
+
+    font-size:30px;
+
+}
+
+/* ================= BUTTON ================= */
+
+.book-btn{
+
+    padding:14px 28px;
+
+    border:none;
+
+    border-radius:14px;
+
+    background:linear-gradient(
+        135deg,
+        #2563eb,
+        #1d4ed8
+    );
+
+    color:white;
+
+    font-size:16px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:.35s;
+
+}
+
+.book-btn:hover{
+
+    transform:translateY(-4px);
+
+    box-shadow:0 15px 35px rgba(37,99,235,.35);
+
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:768px){
+
+.cards{
+
+    padding:60px 20px;
+
+}
+
+.price{
+
+    flex-direction:column;
+
+    align-items:flex-start;
+
+}
+
+.book-btn{
+
+    width:100%;
+
+}
 
 }

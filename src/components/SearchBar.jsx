@@ -1,7 +1,12 @@
 import "../styles/SearchBar.css";
-import { FaMapMarkerAlt, FaCar, FaSearch } from "react-icons/fa";
+import {
+  FaMapMarkerAlt,
+  FaCar,
+  FaSearch,
+  FaCalendarAlt,
+} from "react-icons/fa";
 
-function SearchBar() {
+function SearchBar({ searchText, setSearchText }) {
   return (
     <section className="search-container">
 
@@ -9,12 +14,22 @@ function SearchBar() {
 
         <div className="field">
           <FaMapMarkerAlt className="icon" />
-          <input type="text" placeholder="Current Location" />
+          <input
+  type="text"
+  placeholder="Search Parking..."
+  value={searchText}
+  onChange={(e) => setSearchText(e.target.value)}
+/>
         </div>
 
         <div className="field">
           <FaMapMarkerAlt className="icon" />
-          <input type="text" placeholder="Destination" />
+          <input
+  type="text"
+  placeholder="Search Parking..."
+  value={searchText}
+  onChange={(e) => setSearchText(e.target.value)}
+/>
         </div>
 
         <div className="field">
@@ -26,10 +41,26 @@ function SearchBar() {
           </select>
         </div>
 
-        <button className="search-btn">
-          <FaSearch />
-          Search
-        </button>
+        <div className="field">
+          <FaCalendarAlt className="icon" />
+          <input type="date" />
+        </div>
+
+        <button
+  className="search-btn"
+  onClick={() => {
+    const cards = document.querySelector(".cards");
+
+    if (cards) {
+      cards.scrollIntoView({
+        behavior: "smooth",
+      });
+    }
+  }}
+>
+  <FaSearch />
+  Search
+</button>
 
       </div>
 

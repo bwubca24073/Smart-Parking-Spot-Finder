@@ -1,56 +1,93 @@
 import "../styles/Hero.css";
 import { motion } from "framer-motion";
+import heroVideo from "../assets/videos/hero.mp4";
+import { useNavigate } from "react-router-dom";
 
 function Hero() {
+
+  const navigate = useNavigate();
+
+  const scrollToFeatures = () => {
+
+    const section = document.getElementById("features");
+
+    if (section) {
+      section.scrollIntoView({
+        behavior: "smooth",
+      });
+    }
+
+  };
+
   return (
+
     <section className="hero">
 
+      {/* Background Video */}
+
       <video
+        className="hero-video"
         autoPlay
         muted
         loop
         playsInline
-        className="hero-video"
+        preload="auto"
       >
-        <source src="/videos/hero.mp4" type="video/mp4" />
+        <source src={heroVideo} type="video/mp4" />
+        Your browser does not support the video tag.
       </video>
+
+      {/* Dark Overlay */}
 
       <div className="overlay"></div>
 
+      {/* Hero Content */}
+
       <motion.div
         className="hero-content"
-        initial={{ opacity:0,y:40 }}
-        animate={{ opacity:1,y:0 }}
-        transition={{ duration:1 }}
+        initial={{ opacity: 0, y: 40 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 1 }}
       >
 
-      <h1>
-      Park Smarter.
-      <br />
-      Drive Happier.
-      </h1>
+        <h1>
+          Park <span>Smarter.</span>
+          <br />
+          Drive Happier.
+        </h1>
 
-      <p>
-      AI-powered parking platform for modern cities.
-      Find, reserve and navigate to your parking spot in seconds.
-      </p>
+        <p>
+          Discover nearby parking, reserve your spot instantly,
+          and enjoy a seamless smart parking experience powered
+          by modern technology.
+        </p>
 
-      <div className="hero-buttons">
+        {/* Buttons */}
 
-      <button className="primary-btn">
-      🚗 Find Parking
-    </button>
+        <div className="hero-buttons">
 
-    <button className="secondary-btn">
-    ▶ Watch Demo
-    </button>
+          <button
+            className="primary-btn"
+            onClick={() => navigate("/parking")}
+          >
+            🚗 Find Parking
+          </button>
 
-    </div>
+          <button
+            className="secondary-btn"
+            onClick={scrollToFeatures}
+          >
+            ▶ Watch Demo
+          </button>
+
+        </div>
 
       </motion.div>
 
     </section>
+
   );
+
 }
 
 export default Hero;

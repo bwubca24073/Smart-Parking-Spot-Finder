@@ -1,8 +1,23 @@
 import "../styles/Footer.css";
+
 function Footer() {
   return (
-    <footer>
-      © 2026 Smart Parking Spot Finder | Developed by MD Alfayen Mondal
+    <footer className="footer">
+
+      <h2>🚗 ParkPilot</h2>
+
+      <p>
+        Smart Parking Spot Finder & Booking System
+      </p>
+
+      <p>
+        Developed by <strong>MD. Alfayen Mondal</strong>
+      </p>
+
+      <small>
+        © 2026 All Rights Reserved.
+      </small>
+
     </footer>
   );
 }

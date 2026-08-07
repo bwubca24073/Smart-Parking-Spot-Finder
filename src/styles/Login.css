@@ -1,0 +1,371 @@
+/* ===== PAGE ===== */
+
+.login-page{
+    min-height:100vh;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    padding:40px;
+
+    background:
+    linear-gradient(rgba(8,15,35,.78),rgba(8,15,35,.78)),
+    url("https://images.unsplash.com/photo-1506521781263-d8422e82f27a?q=80&w=1600&auto=format&fit=crop");
+
+    background-size:cover;
+    background-position:center;
+}
+
+/* ===== CARD ===== */
+
+.login-card{
+
+    width:100%;
+
+    max-width:460px;
+
+    background:rgba(255,255,255,.08);
+
+    backdrop-filter:blur(25px);
+
+    border:1px solid rgba(255,255,255,.12);
+
+    border-radius:25px;
+
+    padding:45px;
+
+    color:white;
+
+    box-shadow:0 20px 60px rgba(0,0,0,.35);
+
+    animation:fadeIn .8s ease;
+
+}
+
+/* ===== HEADER ===== */
+
+.login-header{
+
+    text-align:center;
+
+    margin-bottom:35px;
+}
+
+.login-header h1{
+
+    font-size:38px;
+
+    margin-bottom:10px;
+}
+
+.login-header p{
+
+    color:#cbd5e1;
+
+    font-size:17px;
+}
+
+/* ===== FORM ===== */
+
+.login-form{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:20px;
+}
+
+.input-group{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:8px;
+}
+
+.input-group label{
+
+    font-weight:600;
+}
+
+.input-group input{
+
+    width:100%;
+
+    padding:15px 18px;
+
+    border:none;
+
+    outline:none;
+
+    border-radius:12px;
+
+    background:rgba(255,255,255,.10);
+
+    color:white;
+
+    font-size:16px;
+
+    transition:.3s;
+
+}
+
+.password-box{
+
+    position:relative;
+
+    display:flex;
+
+    align-items:center;
+
+}
+
+.password-box input{
+
+    width:100%;
+
+    padding-right:55px;
+
+}
+
+.eye-btn{
+
+    position:absolute;
+
+    right:15px;
+
+    background:none;
+
+    border:none;
+
+    color:#cbd5e1;
+
+    font-size:18px;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+}
+
+.eye-btn:hover{
+
+    color:white;
+
+}
+
+.input-group input::placeholder{
+
+    color:#d1d5db;
+}
+
+.input-group input:focus{
+
+    background:rgba(255,255,255,.18);
+
+    box-shadow:0 0 0 2px #2563eb;
+}
+
+/* ===== OPTIONS ===== */
+
+.login-options{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    font-size:14px;
+
+    margin-top:-5px;
+}
+
+.login-options a{
+
+    color:#60a5fa;
+
+    text-decoration:none;
+}
+
+.remember{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:8px;
+}
+
+/* ===== BUTTON ===== */
+
+.login-btn{
+
+    padding:16px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:linear-gradient(90deg,#2563eb,#1d4ed8);
+
+    color:white;
+
+    font-size:17px;
+
+    font-weight:700;
+
+    cursor:pointer;
+
+    transition:.3s;
+}
+
+.login-btn:hover{
+
+    transform:translateY(-3px);
+
+    box-shadow:0 15px 30px rgba(37,99,235,.45);
+}
+
+/* ===== DIVIDER ===== */
+
+.divider{
+
+    text-align:center;
+
+    margin:30px 0;
+
+    color:#cbd5e1;
+
+    position:relative;
+}
+
+.divider::before,
+.divider::after{
+
+    content:"";
+
+    position:absolute;
+
+    top:50%;
+
+    width:40%;
+
+    height:1px;
+
+    background:rgba(255,255,255,.2);
+}
+
+.divider::before{
+
+    left:0;
+}
+
+.divider::after{
+
+    right:0;
+}
+
+/* ===== GOOGLE ===== */
+
+.google-btn{
+
+    width:100%;
+
+    padding:16px;
+
+    border-radius:12px;
+
+    border:1px solid rgba(255,255,255,.2);
+
+    background:rgba(255,255,255,.08);
+
+    color:white;
+
+    font-size:16px;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    gap:12px;
+
+    cursor:pointer;
+
+    transition:.35s;
+
+}
+
+.google-btn:hover{
+
+    background:white;
+
+    color:#111827;
+
+    transform:translateY(-3px);
+
+}
+
+/* ===== SIGNUP ===== */
+
+.signup-text{
+
+    margin-top:30px;
+
+    text-align:center;
+
+    color:#cbd5e1;
+
+}
+
+.signup-text a{
+
+    color:#60a5fa;
+
+    text-decoration:none;
+
+    font-weight:700;
+
+    margin-left:6px;
+
+}
+
+.signup-text a:hover{
+
+    color:white;
+
+}
+
+.signup-text span{
+
+    color:#60a5fa;
+
+    cursor:pointer;
+
+    font-weight:700;
+}
+
+@keyframes fadeIn{
+
+    from{
+
+        opacity:0;
+
+        transform:translateY(40px);
+
+    }
+
+    to{
+
+        opacity:1;
+
+        transform:translateY(0);
+
+    }
+
+}

@@ -1,0 +1,306 @@
+*{
+  box-sizing:border-box;
+}
+
+.dashboard{
+  display:flex;
+  min-height:100vh;
+  background:#081018;
+  color:white;
+}
+
+/* ================= Sidebar ================= */
+
+.sidebar{
+  width:260px;
+  background:#111827;
+  padding:30px 20px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+
+.logo{
+  font-size:28px;
+  font-weight:700;
+  color:#3b82f6;
+  margin-bottom:40px;
+}
+
+.sidebar ul{
+  list-style:none;
+  padding:0;
+}
+
+.sidebar li{
+  margin:18px 0;
+}
+
+.sidebar a{
+  color:white;
+  text-decoration:none;
+  font-size:17px;
+  transition:.3s;
+}
+
+.sidebar a:hover{
+  color:#3b82f6;
+}
+
+.active a{
+  color:#3b82f6;
+}
+
+.logout-btn{
+  margin-top:40px;
+  padding:14px;
+  border:none;
+  border-radius:12px;
+  background:#dc2626;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+}
+
+.logout-btn:hover{
+  background:#ef4444;
+}
+
+/* ================= Main ================= */
+
+.dashboard-content{
+  flex:1;
+  padding:40px;
+}
+
+.dashboard-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:35px;
+}
+
+.dashboard-header h1{
+  font-size:34px;
+}
+
+.dashboard-header span{
+  color:#3b82f6;
+}
+
+.dashboard-header p{
+  color:#9ca3af;
+  margin-top:8px;
+}
+
+.refresh-btn{
+  padding:12px 22px;
+  border:none;
+  border-radius:12px;
+  background:#2563eb;
+  color:white;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.refresh-btn:hover{
+  background:#1d4ed8;
+}
+
+/* ================= Statistics ================= */
+
+.stats-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:22px;
+  margin-bottom:35px;
+}
+
+.stat-card{
+  background:#111827;
+  border-radius:20px;
+  padding:25px;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  transition:.3s;
+}
+
+.stat-card:hover{
+  transform:translateY(-6px);
+}
+
+.stat-card h2{
+  font-size:32px;
+}
+
+.stat-card p{
+  color:#9ca3af;
+}
+
+.stat-icon{
+  font-size:34px;
+}
+
+.blue{color:#3b82f6;}
+.green{color:#22c55e;}
+.red{color:#ef4444;}
+.orange{color:#f97316;}
+.purple{color:#8b5cf6;}
+.cyan{color:#06b6d4;}
+
+/* ================= Layout ================= */
+
+.dashboard-grid{
+  display:grid;
+  grid-template-columns:2fr 1fr;
+  gap:25px;
+}
+
+.left-section,
+.right-section{
+  display:flex;
+  flex-direction:column;
+  gap:25px;
+}
+
+/* ================= Cards ================= */
+
+.dashboard-card{
+  background:#111827;
+  border-radius:20px;
+  padding:25px;
+}
+
+.dashboard-card h2{
+  margin-bottom:20px;
+}
+
+.booking-box p{
+  margin-bottom:12px;
+}
+
+.empty-state{
+  color:#9ca3af;
+}
+
+/* ================= Chart ================= */
+
+.chart{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  height:220px;
+}
+
+.bar{
+  width:12%;
+  background:#2563eb;
+  border-radius:10px 10px 0 0;
+  transition:.3s;
+}
+
+.bar:hover{
+  background:#60a5fa;
+}
+
+/* ================= Profile ================= */
+
+.profile-card{
+  text-align:center;
+}
+
+.profile-card img{
+  width:120px;
+  height:120px;
+  border-radius:50%;
+  object-fit:cover;
+  margin-bottom:15px;
+}
+
+.profile-card p{
+  color:#9ca3af;
+}
+
+/* ================= Notifications ================= */
+
+.notification-list{
+  list-style:none;
+  padding:0;
+}
+
+.notification-list li{
+  margin:12px 0;
+  padding:10px;
+  background:#1f2937;
+  border-radius:10px;
+}
+
+/* ================= Loading ================= */
+
+.dashboard-loading{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  background:#081018;
+  color:white;
+  font-size:26px;
+}
+
+/* ================= Responsive ================= */
+
+@media(max-width:1000px){
+
+.dashboard{
+  flex-direction:column;
+}
+
+.sidebar{
+  width:100%;
+}
+
+.dashboard-grid{
+  grid-template-columns:1fr;
+}
+
+.dashboard-header{
+  flex-direction:column;
+  align-items:flex-start;
+  gap:20px;
+}
+
+}
+.profile-avatar{
+
+    width:110px;
+
+    height:110px;
+
+    border-radius:50%;
+
+    margin:0 auto 20px;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    font-size:46px;
+
+    font-weight:700;
+
+    color:white;
+
+    background:linear-gradient(135deg,#2563eb,#3b82f6);
+
+    box-shadow:0 10px 30px rgba(37,99,235,.35);
+
+}

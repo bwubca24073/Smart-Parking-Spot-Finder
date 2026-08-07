@@ -1,143 +1,187 @@
 .navbar{
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
 
-position:fixed;
+    width: 92%;
+    max-width: 1400px;
+    height: 75px;
 
-top:0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 
-left:0;
+    padding: 0 35px;
 
-width:100%;
+    background: rgba(15,23,42,0.45);
+    backdrop-filter: blur(20px);
 
-display:flex;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 18px;
 
-justify-content:space-between;
+    box-shadow: 0 10px 40px rgba(0,0,0,.35);
 
-align-items:center;
-
-padding:20px 70px;
-
-background:rgba(0,0,0,.25);
-
-backdrop-filter:blur(15px);
-
-z-index:999;
-
-transition:.4s;
-
+    z-index: 999;
 }
+
+/* ---------------- LOGO ---------------- */
 
 .logo{
+    display:flex;
+    align-items:center;
+    gap:4px;
 
-display:flex;
+    position: relative;
+    top: 6px;
 
-align-items:center;
+    font-size:24px;
+    font-weight:700;
+    color:white;
 
-gap:12px;
-
-font-size:28px;
-
-font-weight:700;
-
-color:white;
-
+    cursor:pointer;
+    transition:.3s;
+}
+.logo span{
+    position: relative;
+    top: 15px;
+}
+.logo:hover{
+    transform:scale(1.05);
 }
 
+.logo svg{
+    position: relative;
+    top: 15px;
+}
+.logo span{
+    display: flex;
+    align-items: center;
+    line-height: 1;
+}
+/* ---------------- NAV LINKS ---------------- */
+
 .nav-links{
+    display:flex;
+    align-items:center;
+    gap:40px;
 
-display:flex;
+    list-style:none;
 
-list-style:none;
+    margin:0;
+    padding:0;
+}
 
-gap:40px;
-
+.nav-links li{
+    list-style:none;
 }
 
 .nav-links a{
+    color:white;
+    text-decoration:none;
 
-color:white;
+    font-size:17px;
+    font-weight:500;
 
-font-weight:500;
+    position:relative;
+    transition:.3s;
+}
 
-position:relative;
-
+.nav-links a:hover{
+    color:#60a5fa;
 }
 
 .nav-links a::after{
+    content:"";
 
-content:"";
+    position:absolute;
 
-position:absolute;
+    left:0;
+    bottom:-6px;
 
-left:0;
+    width:0;
+    height:2px;
 
-bottom:-6px;
+    background:#3b82f6;
 
-width:0;
-
-height:2px;
-
-background:#3b82f6;
-
-transition:.3s;
-
+    transition:.3s;
 }
 
 .nav-links a:hover::after{
-
-width:100%;
-
+    width:100%;
 }
+
+/* ---------------- RIGHT SIDE ---------------- */
 
 .right{
-
-display:flex;
-
-align-items:center;
-
-gap:15px;
-
+    display:flex;
+    align-items:center;
+    gap:15px;
 }
+
+/* ---------------- LOGIN ---------------- */
 
 .login{
+    padding:12px 28px;
 
-padding:10px 25px;
+    background:transparent;
 
-background:transparent;
+    border:1px solid rgba(255,255,255,.4);
 
-border:1px solid white;
+    color:white;
 
-color:white;
+    border-radius:40px;
 
-border-radius:30px;
-
+    transition:.3s;
 }
 
+.login:hover{
+    background:white;
+    color:#111827;
+}
+
+/* ---------------- GET STARTED ---------------- */
+
 .signup{
+    padding:12px 30px;
 
-padding:10px 25px;
+    background:linear-gradient(90deg,#2563eb,#1d4ed8);
 
-background:#2563eb;
+    border:none;
 
-border:none;
+    border-radius:40px;
 
-border-radius:30px;
+    color:white;
 
-color:white;
+    font-weight:600;
 
+    transition:.3s;
 }
 
 .signup:hover{
+    transform:translateY(-3px);
 
-background:#1d4ed8;
-
+    box-shadow:0 10px 25px rgba(37,99,235,.45);
 }
 
+/* ---------------- MENU ---------------- */
+
 .menu{
+    display:none;
+    font-size:24px;
+    color:white;
+    cursor:pointer;
+}
+.nav-btn {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: 0.3s;
+}
 
-display:none;
-
-font-size:22px;
-
-color:white;
-
+.nav-btn:hover {
+  color: #00d4ff;
 }

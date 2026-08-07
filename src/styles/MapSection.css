@@ -1,0 +1,63 @@
+.map-section{
+
+padding:90px 70px;
+
+background:#101827;
+
+color:white;
+
+text-align:center;
+
+}
+
+.map-section h2{
+
+font-size:42px;
+
+margin-bottom:15px;
+
+}
+
+.map-section p{
+
+color:#cbd5e1;
+
+margin-bottom:40px;
+
+}
+
+.parking-map{
+
+height:600px;
+
+border-radius:24px;
+
+overflow:hidden;
+
+box-shadow:0 20px 60px rgba(0,0,0,.4);
+
+}
+
+.leaflet-popup-content{
+
+text-align:center;
+
+}
+
+.leaflet-popup-content button{
+
+margin-top:10px;
+
+padding:10px 20px;
+
+background:#2563eb;
+
+border:none;
+
+color:white;
+
+border-radius:10px;
+
+cursor:pointer;
+
+}

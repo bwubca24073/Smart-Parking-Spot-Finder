@@ -1,7 +1,39 @@
-footer{
-background:#1f2937;
-color:white;
-text-align:center;
-padding:30px;
-margin-top:60px;
+.footer{
+
+    margin-top:80px;
+
+    background:#0f172a;
+
+    color:white;
+
+    text-align:center;
+
+    padding:40px 20px;
+
+}
+
+.footer h2{
+
+    color:#3b82f6;
+
+    margin-bottom:15px;
+
+}
+
+.footer p{
+
+    margin:8px 0;
+
+    color:#cbd5e1;
+
+}
+
+.footer small{
+
+    display:block;
+
+    margin-top:20px;
+
+    color:#94a3b8;
+
 }
