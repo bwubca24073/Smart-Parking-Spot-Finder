@@ -1,0 +1,19 @@
+// Server-Sent Events: one-way live updates to every open browser tab.
+const clients = new Set();
+
+function addClient(res) {
+  clients.add(res);
+  res.on("close", () => clients.delete(res));
+}
+
+function broadcast(event, data) {
+  const payload = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+  for (const res of clients) res.write(payload);
+}
+
+const heartbeat = setInterval(() => {
+  for (const res of clients) res.write(": ping\n\n");
+}, 25000);
+heartbeat.unref();
+
+module.exports = { addClient, broadcast, clientCount: () => clients.size };

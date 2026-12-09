@@ -1,13 +1,29 @@
 {
+<<<<<<< HEAD
   "name": "smart-parking-spot-finder",
   "private": true,
   "version": "0.0.0",
+=======
+  "name": "parkpilot",
+  "private": true,
+  "version": "2.0.0",
+>>>>>>> afafc7c (Update Smart Parking Spot Finder project)
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+<<<<<<< HEAD
     "preview": "vite preview"
+=======
+    "preview": "vite preview",
+    "dev:all": "concurrently -n web,api -c blue,green \"npm run dev\" \"npm --prefix server run dev\"",
+    "install:all": "npm install && npm --prefix server install",
+    "seed": "npm --prefix server run seed",
+    "seed:reset": "npm --prefix server run seed:reset",
+    "simulate": "npm --prefix server run simulate",
+    "test": "npm --prefix server test"
+>>>>>>> afafc7c (Update Smart Parking Spot Finder project)
   },
   "dependencies": {
     "@react-google-maps/api": "^2.20.8",
@@ -15,11 +31,19 @@
     "framer-motion": "^12.42.2",
     "geolib": "^3.3.14",
     "leaflet": "^1.9.4",
+<<<<<<< HEAD
+=======
+    "qrcode.react": "^4.2.0",
+>>>>>>> afafc7c (Update Smart Parking Spot Finder project)
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-icons": "^5.7.0",
     "react-leaflet": "^5.0.0",
     "react-router-dom": "^7.18.1",
+<<<<<<< HEAD
+=======
+    "recharts": "^3.10.1",
+>>>>>>> afafc7c (Update Smart Parking Spot Finder project)
     "sweetalert2": "^11.26.25"
   },
   "devDependencies": {
@@ -27,6 +51,10 @@
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.3",
+<<<<<<< HEAD
+=======
+    "concurrently": "^10.0.7",
+>>>>>>> afafc7c (Update Smart Parking Spot Finder project)
     "eslint": "^10.6.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.3",

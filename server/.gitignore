@@ -1,2 +1,6 @@
 node_modules
 .env
+<<<<<<< HEAD
+=======
+*.log
+>>>>>>> afafc7c (Update Smart Parking Spot Finder project)

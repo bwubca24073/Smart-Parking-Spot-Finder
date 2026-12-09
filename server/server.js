@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
@@ -32,3 +33,29 @@ const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
 });
+=======
+const { env, validateEnv } = require("./config/env");
+const connectDB = require("./config/db");
+const { buildApp } = require("./app");
+const { runMaintenance } = require("./routes/bookings");
+
+async function main() {
+  validateEnv();
+  await connectDB();
+  // make sure unique/TTL indexes exist before taking traffic (they guarantee no double-booking)
+  await Promise.all(Object.values(require("mongoose").models).map((m) => m.init()));
+
+  const app = buildApp();
+  const server = app.listen(env.PORT, () => console.log(`🚀 ParkPilot API on http://localhost:${env.PORT}  (${env.NODE_ENV})`));
+
+  const timer = setInterval(() => runMaintenance().catch((e) => console.error("maintenance:", e.message)), 60 * 1000);
+  const shutdown = () => { clearInterval(timer); server.close(() => process.exit(0)); };
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
+}
+
+main().catch((e) => {
+  console.error("❌ Failed to start:", e.message);
+  process.exit(1);
+});
+>>>>>>> afafc7c (Update Smart Parking Spot Finder project)
