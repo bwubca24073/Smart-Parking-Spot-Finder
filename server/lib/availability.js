@@ -16,6 +16,39 @@ async function takenSlots(parkingId, startMs, endMs) {
   });
 }
 
+/**
+ * Return a user-facing state for every slot in a requested window.
+ * Reservation locks are authoritative for "booked". Checked-in bookings
+ * override that state with "occupied"; fresh sensor readings fill in the
+ * remaining occupied spaces for the live, current-time window.
+ */
+async function slotStatuses(parking, startMs, endMs, nowMs = Date.now()) {
+  const [locked, checkedIn] = await Promise.all([
+    takenSlots(parking._id, startMs, endMs),
+    Booking.find({
+      parking: parking._id,
+      status: "CheckedIn",
+      startTime: { $lt: new Date(endMs) },
+      endTime: { $gt: new Date(startMs) },
+    }).select("slotNumber").lean(),
+  ]);
+  const status = new Map(Array.from({ length: parking.totalSlots }, (_, i) => [i + 1, "available"]));
+  for (const slot of locked) status.set(slot, "booked");
+  for (const booking of checkedIn) status.set(booking.slotNumber, "occupied");
+
+  const sensorsOnline = parking.lastSensorUpdate && nowMs - new Date(parking.lastSensorUpdate).getTime() < 5 * 60 * 1000;
+  const isCurrentWindow = startMs <= nowMs && endMs > nowMs;
+  if (sensorsOnline && isCurrentWindow) {
+    const occupied = Math.max(0, Math.min(parking.totalSlots, parking.sensorOccupied || 0));
+    let alreadyOccupied = [...status.values()].filter((s) => s === "occupied").length;
+    for (const [number, value] of status) {
+      if (alreadyOccupied >= occupied) break;
+      if (value === "available") { status.set(number, "occupied"); alreadyOccupied += 1; }
+    }
+  }
+  return [...status].map(([number, state]) => ({ number, status: state }));
+}
+
 /** same, but for many lots at once -> Map(parkingId -> number of reserved slots) */
 async function reservedCountByLot(parkingIds, startMs, endMs) {
   const buckets = bucketsForRange(startMs, endMs);
@@ -131,4 +164,4 @@ async function forecast(parking, hours = 12, nowMs = Date.now()) {
   return out;
 }
 
-module.exports = { takenSlots, reservedCountByLot, liveStatus, forecast, oid, bucketOf };
+module.exports = { takenSlots, slotStatuses, reservedCountByLot, liveStatus, forecast, oid, bucketOf };

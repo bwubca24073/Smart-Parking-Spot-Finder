@@ -76,6 +76,8 @@ function ParkingCard({ searchText }) {
   };
 
   useEffect(() => {
+    // This legacy card is retained for backwards-compatible imports.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchParking();
   }, []);
   useEffect(() => {

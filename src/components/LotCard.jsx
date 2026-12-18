@@ -34,6 +34,7 @@ export default function LotCard({ lot, isFav, onToggleFav, search = "" }) {
           {lot.distanceKm != null && <span className="chip"><FaLocationArrow /> {lot.distanceKm} km</span>}
         </div>
         <OccupancyBar live={lot.live} />
+        <div className="muted small mt">{lot.totalSlots} total · {lot.live?.free ?? lot.window?.free ?? 0} demo slots available</div>
         <SafetyBadges amenities={lot.amenities} compact />
         <div className="actions">
           <Link to={`/parking/${lot._id}${search}`} className="btn ghost grow">Details</Link>

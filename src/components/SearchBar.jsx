@@ -1,71 +1,4 @@
-import "../styles/SearchBar.css";
-<<<<<<< HEAD
-import {
-  FaMapMarkerAlt,
-  FaCar,
-  FaSearch,
-  FaCalendarAlt,
-} from "react-icons/fa";
-
-function SearchBar({ searchText, setSearchText }) {
-  return (
-    <section className="search-container">
-
-      <div className="search-box">
-
-        <div className="field">
-          <FaMapMarkerAlt className="icon" />
-          <input
-  type="text"
-  placeholder="Search Parking..."
-  value={searchText}
-  onChange={(e) => setSearchText(e.target.value)}
-/>
-        </div>
-
-        <div className="field">
-          <FaMapMarkerAlt className="icon" />
-          <input
-  type="text"
-  placeholder="Search Parking..."
-  value={searchText}
-  onChange={(e) => setSearchText(e.target.value)}
-/>
-        </div>
-
-        <div className="field">
-          <FaCar className="icon" />
-          <select>
-            <option>Car</option>
-            <option>Bike</option>
-            <option>EV</option>
-          </select>
-        </div>
-
-        <div className="field">
-          <FaCalendarAlt className="icon" />
-          <input type="date" />
-        </div>
-
-        <button
-  className="search-btn"
-  onClick={() => {
-    const cards = document.querySelector(".cards");
-
-    if (cards) {
-      cards.scrollIntoView({
-        behavior: "smooth",
-      });
-    }
-  }}
->
-  <FaSearch />
-  Search
-</button>
-
-      </div>
-
-=======
+﻿import "../styles/SearchBar.css";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaMapMarkerAlt, FaCar, FaSearch, FaCalendarAlt, FaClock } from "react-icons/fa";
@@ -81,9 +14,19 @@ function SearchBar() {
   const go = (e) => {
     e?.preventDefault();
     const start = snapUp(new Date(when).getTime());
-    const p = new URLSearchParams({ vehicle, duration, start: Number.isNaN(start) ? snapUp(nowMs()) : start });
-    if (q.trim()) p.set("q", q.trim());
-    nav(`/parking?${p}`);
+    const navigateToResults = (position) => {
+      const p = new URLSearchParams({ vehicle, duration, start: Number.isNaN(start) ? snapUp(nowMs()) : start });
+      if (q.trim()) p.set("q", q.trim());
+      if (position) {
+        p.set("lat", position.coords.latitude.toFixed(5));
+        p.set("lng", position.coords.longitude.toFixed(5));
+      }
+      nav(`/parking?${p}`);
+    };
+    // Location is an enhancement; if permission is denied, the area/name query
+    // still works as a manual fallback against the stored facilities.
+    if (navigator.geolocation) navigator.geolocation.getCurrentPosition(navigateToResults, () => navigateToResults(null), { timeout: 6000 });
+    else navigateToResults(null);
   };
 
   return (
@@ -97,13 +40,8 @@ function SearchBar() {
           <select value={duration} onChange={(e) => setDuration(e.target.value)}>{DURATIONS.map(([m, l]) => <option key={m} value={m}>{l}</option>)}</select></div>
         <button className="search-btn" type="submit"><FaSearch /> Search</button>
       </form>
->>>>>>> afafc7c (Update Smart Parking Spot Finder project)
     </section>
   );
 }
 
-<<<<<<< HEAD
 export default SearchBar;
-=======
-export default SearchBar;
->>>>>>> afafc7c (Update Smart Parking Spot Finder project)

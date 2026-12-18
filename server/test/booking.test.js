@@ -43,6 +43,17 @@ test("booking assigns a slot, prices it and decreases availability", async () =>
   assert.deepEqual(detail.body.window.takenSlots, [1]);
 });
 
+test("booking honors a selected slot and rejects it after it is taken", async () => {
+  const lot = await h.makeLot({ totalSlots: 3 });
+  const first = await h.makeUser();
+  const second = await h.makeUser();
+  const selected = await book(first, lot, { slotNumber: 3 });
+  assert.equal(selected.status, 201);
+  assert.equal(selected.body.slotNumber, 3);
+  const conflict = await book(second, lot, { slotNumber: 3 });
+  assert.equal(conflict.status, 409);
+});
+
 test("validation: past, unaligned, too far ahead, bad plate, bad duration", async () => {
   const lot = await h.makeLot();
   const u = await h.makeUser();

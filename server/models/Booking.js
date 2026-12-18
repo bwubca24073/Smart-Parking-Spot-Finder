@@ -2,38 +2,7 @@ const mongoose = require("mongoose");
 
 const bookingSchema = new mongoose.Schema(
   {
-<<<<<<< HEAD
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
-
-    parking: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Parking",
-      required: true,
-    },
-
-    bookingTime: {
-      type: Date,
-      default: Date.now,
-    },
-
-    status: {
-      type: String,
-      enum: ["Active", "Completed", "Cancelled"],
-      default: "Active",
-    },
-  },
-  {
-    timestamps: true,
-  }
-);
-
-module.exports = mongoose.model("Booking", bookingSchema);
-=======
-    code: { type: String, required: true, unique: true }, // shown as QR / typed at the gate
+    code: { type: String, required: true, unique: true },
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     parking: { type: mongoose.Schema.Types.ObjectId, ref: "Parking", required: true },
     slotNumber: { type: Number, required: true },
@@ -49,16 +18,23 @@ module.exports = mongoose.model("Booking", bookingSchema);
       vehicleMultiplier: Number,
       demandMultiplier: Number,
     },
+
     totalPrice: { type: Number, required: true },
     overstayFee: { type: Number, default: 0 },
     refundAmount: { type: Number, default: 0 },
 
-    paymentMethod: { type: String, enum: ["upi", "card", "pay_at_venue"], default: "upi" },
+    paymentMethod: {
+      type: String,
+      enum: ["upi", "card", "pay_at_venue"],
+      default: "upi",
+    },
+
     paymentStatus: {
       type: String,
       enum: ["paid", "pending", "refunded", "partially_refunded"],
       default: "paid",
     },
+
     paymentProvider: { type: String, enum: ["razorpay", null], default: null },
     razorpayOrderId: { type: String, default: null },
     razorpayPaymentId: { type: String, default: null },
@@ -68,6 +44,7 @@ module.exports = mongoose.model("Booking", bookingSchema);
       enum: ["Confirmed", "CheckedIn", "Completed", "Cancelled", "NoShow"],
       default: "Confirmed",
     },
+
     checkInAt: Date,
     checkOutAt: Date,
     cancelledAt: Date,
@@ -81,4 +58,3 @@ bookingSchema.index({ status: 1, endTime: 1 });
 bookingSchema.index({ vehicleNumber: 1, status: 1 });
 
 module.exports = mongoose.model("Booking", bookingSchema);
->>>>>>> afafc7c (Update Smart Parking Spot Finder project)

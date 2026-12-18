@@ -1,41 +1,4 @@
-<<<<<<< HEAD
-import { createContext, useContext, useState } from "react";
-
-const AuthContext = createContext();
-
-export function AuthProvider({ children }) {
-
-  const [user, setUser] = useState(null);
-
-  const login = (email) => {
-    setUser({
-      email,
-      name: "MD. ALFAYEN"
-    });
-  };
-
-  const logout = () => {
-    setUser(null);
-  };
-
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        login,
-        logout
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
-}
-
-export function useAuth() {
-  return useContext(AuthContext);
-}
-=======
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+﻿import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import api, { authHeaders, refreshSession, setAccessToken, setAuthLostHandler } from "../api/client";
 
 const AuthContext = createContext(null);
@@ -88,4 +51,3 @@ export function useAuth() {
   if (!ctx) throw new Error("useAuth must be used inside <AuthProvider>");
   return ctx;
 }
->>>>>>> afafc7c (Update Smart Parking Spot Finder project)

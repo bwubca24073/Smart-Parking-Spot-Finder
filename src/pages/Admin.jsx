@@ -1,282 +1,4 @@
-<<<<<<< HEAD
-import { useState, useEffect } from "react";
-import axios from "axios";
-
-function Admin() {
-
-  const [formData, setFormData] = useState({
-    name: "",
-    address: "",
-    price: "",
-    totalSlots: "",
-    availableSlots: "",
-    latitude: "",
-    longitude: "",
-    image: ""
-  });
-
-  const [parkings, setParkings] = useState([]);
-  const [editingId, setEditingId] = useState(null);
-
-  // ===========================
-  // Fetch All Parkings
-  // ===========================
-
-  const fetchParkings = async () => {
-
-    try {
-
-      const res = await axios.get(
-        "http://localhost:5000/api/parking"
-      );
-
-      setParkings(res.data);
-
-    } catch (error) {
-
-      console.log(error);
-
-    }
-
-  };
-
-  useEffect(() => {
-
-    fetchParkings();
-
-  }, []);
-
-  // ===========================
-  // Handle Form Change
-  // ===========================
-
-  const handleChange = (e) => {
-
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-
-  };
-
-  // ===========================
-  // Add / Update Parking
-  // ===========================
-
-  const handleSubmit = async (e) => {
-
-    e.preventDefault();
-
-    try {
-
-      if (editingId) {
-
-        await axios.put(
-          `http://localhost:5000/api/parking/${editingId}`,
-          formData
-        );
-
-        alert("✏️ Parking Updated Successfully!");
-
-      } else {
-
-        await axios.post(
-          "http://localhost:5000/api/parking",
-          formData
-        );
-
-        alert("✅ Parking Added Successfully!");
-
-      }
-
-      fetchParkings();
-
-      setFormData({
-        name: "",
-        address: "",
-        price: "",
-        totalSlots: "",
-        availableSlots: "",
-        latitude: "",
-        longitude: "",
-        image: ""
-      });
-
-      setEditingId(null);
-
-    } catch (error) {
-
-      console.log(error);
-
-      alert("❌ Failed");
-
-    }
-
-  };
-
-  // ===========================
-  // Edit Parking
-  // ===========================
-
-  const handleEdit = (parking) => {
-
-    setEditingId(parking._id);
-
-    setFormData({
-      name: parking.name,
-      address: parking.address,
-      price: parking.price,
-      totalSlots: parking.totalSlots,
-      availableSlots: parking.availableSlots,
-      latitude: parking.latitude,
-      longitude: parking.longitude,
-      image: parking.image || ""
-    });
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
-
-  };
-
-  // ===========================
-  // Delete Parking
-  // ===========================
-
-  const handleDelete = async (parkingId) => {
-
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this parking?"
-    );
-
-    if (!confirmDelete) return;
-
-    try {
-
-      await axios.delete(
-        `http://localhost:5000/api/parking/${parkingId}`
-      );
-
-      alert("🗑 Parking Deleted Successfully!");
-
-      fetchParkings();
-
-    } catch (error) {
-
-      console.log(error);
-
-      alert("❌ Failed to Delete Parking");
-
-    }
-
-  };
-
-  return (
-
-    <div style={{ padding: "40px" }}>
-
-      <h1>🛠️ Admin Panel</h1>
-
-      <form
-        onSubmit={handleSubmit}
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: "15px",
-          maxWidth: "500px"
-        }}
-      >
-
-        <input name="name" placeholder="Parking Name" value={formData.name} onChange={handleChange} />
-        <input name="address" placeholder="Address" value={formData.address} onChange={handleChange} />
-        <input name="price" placeholder="Price" value={formData.price} onChange={handleChange} />
-        <input name="totalSlots" placeholder="Total Slots" value={formData.totalSlots} onChange={handleChange} />
-        <input name="availableSlots" placeholder="Available Slots" value={formData.availableSlots} onChange={handleChange} />
-        <input name="latitude" placeholder="Latitude" value={formData.latitude} onChange={handleChange} />
-        <input name="longitude" placeholder="Longitude" value={formData.longitude} onChange={handleChange} />
-
-        <button type="submit">
-          {editingId ? "💾 Update Parking" : "➕ Add Parking"}
-        </button>
-
-      </form>
-
-      <hr style={{ margin: "40px 0" }} />
-
-      <h2>🚗 All Parkings</h2>
-
-      {parkings.map((parking) => (
-
-        <div
-          key={parking._id}
-          style={{
-            border: "1px solid #ccc",
-            padding: "15px",
-            marginTop: "15px",
-            borderRadius: "10px",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center"
-          }}
-        >
-
-          <div>
-
-            <h3>{parking.name}</h3>
-            <p>{parking.address}</p>
-            <p>₹{parking.price}/hour</p>
-            <p>
-              {parking.availableSlots} / {parking.totalSlots} Slots
-            </p>
-
-          </div>
-
-          <div style={{ display: "flex", gap: "10px" }}>
-
-            <button
-              onClick={() => handleEdit(parking)}
-              style={{
-                background: "#2563eb",
-                color: "white",
-                border: "none",
-                padding: "10px 18px",
-                borderRadius: "8px",
-                cursor: "pointer"
-              }}
-            >
-              ✏ Edit
-            </button>
-
-            <button
-              onClick={() => handleDelete(parking._id)}
-              style={{
-                background: "#ff4444",
-                color: "white",
-                border: "none",
-                padding: "10px 18px",
-                borderRadius: "8px",
-                cursor: "pointer"
-              }}
-            >
-              🗑 Delete
-            </button>
-
-          </div>
-
-        </div>
-
-      ))}
-
-    </div>
-
-  );
-
-}
-
-export default Admin;
-=======
-import { useCallback, useEffect, useState } from "react";
+﻿import { useCallback, useEffect, useState } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { FaChartLine, FaParking, FaQrcode, FaShieldAlt, FaPlus } from "react-icons/fa";
 import Layout from "../components/Layout";
@@ -290,7 +12,7 @@ const tip = { background: "#0f1a2b", border: "1px solid rgba(255,255,255,.1)", b
 const COLORS = ["#3b82f6", "#22c55e", "#f59e0b", "#ef4444", "#a78bfa", "#06b6d4"];
 const dayLabel = (d) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
-/* ───────── Overview ───────── */
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€ Overview â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function Overview() {
   const [d, setD] = useState(null);
   const [err, setErr] = useState("");
@@ -307,10 +29,10 @@ function Overview() {
       <div className="kpi"><div className="label">Revenue (30 days)</div><div className="value">{inr(k.revenue30d)}</div><div className="hint">{inr(k.revenueToday)} today</div></div>
       <div className="kpi"><div className="label">Bookings (30 days)</div><div className="value">{k.bookings30d.toLocaleString("en-IN")}</div><div className="hint">{k.bookingsToday} today</div></div>
       <div className="kpi"><div className="label">Live occupancy</div><div className="value">{k.liveOccupancy}%</div><div className="hint">{k.freeSlots} of {k.totalSlots} slots free</div></div>
-      <div className="kpi"><div className="label">No-show / cancel rate</div><div className="value">{k.noShowRate}% / {k.cancelRate}%</div><div className="hint">{k.users} users · {k.lots} lots</div></div>
+      <div className="kpi"><div className="label">No-show / cancel rate</div><div className="value">{k.noShowRate}% / {k.cancelRate}%</div><div className="hint">{k.users} users Â· {k.lots} lots</div></div>
     </div>
     <div className="grid grid-2">
-      <div className="card chart-card"><h3>Revenue – last 14 days</h3>
+      <div className="card chart-card"><h3>Revenue â€“ last 14 days</h3>
         <ResponsiveContainer width="100%" height={250}><AreaChart data={d.revenueByDay.map((r) => ({ ...r, label: dayLabel(r.date) }))}>
           <defs><linearGradient id="rv" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#3b82f6" stopOpacity={0.5} /><stop offset="100%" stopColor="#3b82f6" stopOpacity={0} /></linearGradient></defs>
           <CartesianGrid stroke="rgba(255,255,255,.07)" vertical={false} /><XAxis dataKey="label" stroke="#8fa3bf" tickLine={false} /><YAxis stroke="#8fa3bf" tickLine={false} />
@@ -334,7 +56,7 @@ function Overview() {
   </>);
 }
 
-/* ───────── Lots CRUD ───────── */
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€ Lots CRUD â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 const blank = { name: "", address: "", description: "", pricePerHour: 30, totalSlots: 50, latitude: 22.5726, longitude: 88.3639, image: "", isActive: true,
   amenities: { cctv: true, guard: false, lighting: true, barrier: false, covered: false, evCharging: false, disabledAccess: false } };
 
@@ -342,6 +64,7 @@ function Lots() {
   const [lots, setLots] = useState(null);
   const [edit, setEdit] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [err, setErr] = useState("");
   const load = useCallback(() => api.get("/parking/admin/all").then((r) => setLots(r.data)).catch((e) => toast.error(errMsg(e))), []);
   useEffect(() => { load(); }, [load]);
@@ -359,6 +82,14 @@ function Lots() {
     if (!(await confirm({ title: `Delete ${l.name}?`, text: "Lots with active bookings are hidden instead of deleted.", confirmText: "Delete", danger: true }))) return;
     try { const { data } = await api.delete(`/parking/${l._id}`); toast.success(data.message || "Deleted"); load(); } catch (e) { toast.error(errMsg(e)); }
   };
+  const importOsm = async () => {
+    setImporting(true);
+    try {
+      const { data } = await api.post("/parking/import-osm", { latitude: 22.5726, longitude: 88.3639, radius: 5000 });
+      toast.success(`${data.count} OpenStreetMap location${data.count === 1 ? "" : "s"} imported`);
+      load();
+    } catch (e) { toast.error(errMsg(e)); } finally { setImporting(false); }
+  };
   const F = (k, v) => setEdit((s) => ({ ...s, [k]: v }));
 
   if (edit) return (
@@ -368,24 +99,24 @@ function Lots() {
       <div className="form-grid">
         <label className="f">Name<input className="input" required value={edit.name} onChange={(e) => F("name", e.target.value)} /></label>
         <label className="f">Address<input className="input" required value={edit.address} onChange={(e) => F("address", e.target.value)} /></label>
-        <label className="f">Price per hour (₹)<input className="input" type="number" min="0" required value={edit.pricePerHour} onChange={(e) => F("pricePerHour", e.target.value)} /></label>
+        <label className="f">Price per hour (â‚¹)<input className="input" type="number" min="0" required value={edit.pricePerHour} onChange={(e) => F("pricePerHour", e.target.value)} /></label>
         <label className="f">Total slots<input className="input" type="number" min="1" max="2000" required value={edit.totalSlots} onChange={(e) => F("totalSlots", e.target.value)} /></label>
         <label className="f">Latitude<input className="input" type="number" step="any" required value={edit.latitude} onChange={(e) => F("latitude", e.target.value)} /></label>
         <label className="f">Longitude<input className="input" type="number" step="any" required value={edit.longitude} onChange={(e) => F("longitude", e.target.value)} /></label>
       </div>
-      <label className="f">Image URL (optional)<input className="input" value={edit.image} onChange={(e) => F("image", e.target.value)} placeholder="https://…" /></label>
+      <label className="f">Image URL (optional)<input className="input" value={edit.image} onChange={(e) => F("image", e.target.value)} placeholder="https://â€¦" /></label>
       <label className="f">Description<textarea className="input" rows={2} maxLength={500} value={edit.description} onChange={(e) => F("description", e.target.value)} /></label>
       <div><div className="muted small mb">Safety & facilities (CCTV, guard, lighting and barrier drive the safety score)</div>
         <div className="row">{AMENITY_ITEMS.map(([k, label]) => <label key={k} className="check"><input type="checkbox" checked={!!edit.amenities[k]} onChange={(e) => F("amenities", { ...edit.amenities, [k]: e.target.checked })} />{label}</label>)}</div></div>
       <label className="check"><input type="checkbox" checked={edit.isActive} onChange={(e) => F("isActive", e.target.checked)} /> Visible to drivers</label>
-      <div className="row"><button className="btn" disabled={busy}>{busy ? "Saving…" : "Save lot"}</button><button type="button" className="btn ghost" onClick={() => setEdit(null)}>Cancel</button></div>
+      <div className="row"><button className="btn" disabled={busy}>{busy ? "Savingâ€¦" : "Save lot"}</button><button type="button" className="btn ghost" onClick={() => setEdit(null)}>Cancel</button></div>
     </form>
   );
 
   return (<>
-    <div className="row between mb"><span className="muted">{lots?.length ?? "…"} lots</span><button className="btn" onClick={() => { setErr(""); setEdit(structuredClone(blank)); }}><FaPlus /> Add lot</button></div>
+    <div className="row between mb"><span className="muted">{lots?.length ?? "â€¦"} lots</span><div className="row"><button className="btn ghost" onClick={importOsm} disabled={importing}>{importing ? "Importingâ€¦" : "Import from OpenStreetMap"}</button><button className="btn" onClick={() => { setErr(""); setEdit(structuredClone(blank)); }}><FaPlus /> Add lot</button></div></div>
     {!lots ? <div className="spinner" /> : (
-      <div className="table-wrap"><table className="t"><thead><tr><th>Lot</th><th>₹/hr</th><th>Slots</th><th>Live</th><th>Safety</th><th>Visible</th><th /></tr></thead><tbody>
+      <div className="table-wrap"><table className="t"><thead><tr><th>Lot</th><th>â‚¹/hr</th><th>Slots</th><th>Live</th><th>Safety</th><th>Visible</th><th /></tr></thead><tbody>
         {lots.map((l) => (<tr key={l._id}><td><b>{l.name}</b><div className="muted small">{l.address}</div></td><td>{inr(l.pricePerHour)}</td><td>{l.totalSlots}</td>
           <td>{l.live ? <span className={`chip ${l.live.status}`}>{l.live.free} free</span> : "-"}</td><td>{l.safetyScore}/100</td><td>{l.isActive ? "Yes" : <span className="chip full">Hidden</span>}</td>
           <td className="row" style={{ gap: 8, justifyContent: "flex-end" }}><button className="btn ghost sm" onClick={() => { setErr(""); setEdit(structuredClone(l)); }}>Edit</button><button className="btn danger sm" onClick={() => del(l)}>Delete</button></td></tr>))}
@@ -393,7 +124,7 @@ function Lots() {
   </>);
 }
 
-/* ───────── Gate: check-in / out ───────── */
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€ Gate: check-in / out â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function Gate() {
   const [code, setCode] = useState("");
   const [result, setResult] = useState(null);
@@ -407,7 +138,7 @@ function Gate() {
     try {
       const { data } = await api.post(`/admin/bookings/check-${kind}`, { code: code.trim().toUpperCase() });
       setResult({ ok: true, kind, data });
-      toast.success(kind === "in" ? `Checked in · slot #${data.slotNumber}` : data.overstayFee ? `Checked out · overstay fee ${inr(data.overstayFee)}` : "Checked out");
+      toast.success(kind === "in" ? `Checked in Â· slot #${data.slotNumber}` : data.overstayFee ? `Checked out Â· overstay fee ${inr(data.overstayFee)}` : "Checked out");
       setCode(""); loadRows();
     } catch (e) { setResult({ ok: false, msg: errMsg(e) }); toast.error(errMsg(e)); }
   };
@@ -418,7 +149,7 @@ function Gate() {
       <div className="row"><input className="input grow" style={{ letterSpacing: ".2em", textTransform: "uppercase", fontWeight: 700 }} placeholder="ENTER CODE" maxLength={8} value={code} onChange={(e) => setCode(e.target.value)} />
         <button className="btn" disabled={code.length !== 8} onClick={() => act("in")}>Check in</button><button className="btn ghost" disabled={code.length !== 8} onClick={() => act("out")}>Check out</button></div>
       {result && (result.ok ? (
-        <div className="alert info mt"><b>{result.data.parking?.name}</b> · slot #{result.data.slotNumber} · {result.data.vehicleNumber} · {result.data.status}{result.data.overstayFee ? ` · overstay ${inr(result.data.overstayFee)}` : ""}{result.data.paymentStatus === "pending" ? " · collect payment" : ""}</div>
+        <div className="alert info mt"><b>{result.data.parking?.name}</b> Â· slot #{result.data.slotNumber} Â· {result.data.vehicleNumber} Â· {result.data.status}{result.data.overstayFee ? ` Â· overstay ${inr(result.data.overstayFee)}` : ""}{result.data.paymentStatus === "pending" ? " Â· collect payment" : ""}</div>
       ) : <div className="alert mt">{result.msg}</div>)}
     </div>
     <div className="row mb"><input className="input" style={{ maxWidth: 260 }} placeholder="Search code or vehicle no." value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -429,7 +160,7 @@ function Gate() {
   </>);
 }
 
-/* ───────── Security: audit trail + users ───────── */
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€ Security: audit trail + users â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function Security() {
   const [audit, setAudit] = useState(null);
   const [users, setUsers] = useState(null);
@@ -461,4 +192,3 @@ export default function Admin() {
     </Layout>
   );
 }
->>>>>>> afafc7c (Update Smart Parking Spot Finder project)

@@ -115,8 +115,15 @@ table.t tr:hover td{ background:rgba(255,255,255,.025); }
 .hero-img::after{ content:""; position:absolute; inset:0; background:linear-gradient(transparent 35%, rgba(8,16,24,.92)); }
 .hero-img .cap{ position:absolute; z-index:1; bottom:18px; left:22px; right:22px; }
 .slots{ display:grid; grid-template-columns:repeat(auto-fill,minmax(30px,1fr)); gap:6px; }
-.slots i{ aspect-ratio:1; border-radius:6px; display:grid; place-items:center; font-style:normal; font-size:10px; background:rgba(34,197,94,.18); color:#86efac; border:1px solid rgba(34,197,94,.35); }
-.slots i.taken{ background:rgba(239,68,68,.15); color:#fca5a5; border-color:rgba(239,68,68,.3); }
+.slots button{ aspect-ratio:1; border-radius:6px; display:grid; place-items:center; font-style:normal; font-size:10px; cursor:pointer; }
+.slots button.slot-available{ background:rgba(34,197,94,.18); color:#86efac; border:1px solid rgba(34,197,94,.35); }
+.slots button.slot-booked{ background:rgba(239,68,68,.15); color:#fca5a5; border:1px solid rgba(239,68,68,.3); cursor:not-allowed; }
+.slots button.slot-occupied{ background:rgba(245,158,11,.18); color:#fcd34d; border:1px solid rgba(245,158,11,.4); cursor:not-allowed; }
+.slots button.slot-selected{ outline:2px solid #60a5fa; outline-offset:2px; background:rgba(59,130,246,.35); color:#dbeafe; }
+.map-card-selected{ outline:2px solid rgba(96,165,250,.75); outline-offset:2px; }
+.slot-legend{ display:flex; flex-wrap:wrap; gap:12px; }
+.slot-legend span{ display:inline-flex; align-items:center; gap:5px; }
+.slot-legend i{ width:10px; height:10px; border-radius:3px; display:inline-block; }
 .quote{ border:1px dashed var(--border); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:7px; font-size:14px; }
 .quote .line{ display:flex; justify-content:space-between; color:var(--muted); } .quote .line.total{ color:var(--text); font-size:20px; font-weight:700; padding-top:8px; border-top:1px solid var(--border); }
 .surge{ color:#fdba74; }

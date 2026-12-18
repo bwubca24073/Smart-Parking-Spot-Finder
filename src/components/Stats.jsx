@@ -1,31 +1,5 @@
-import "../styles/Stats.css";
+﻿import "../styles/Stats.css";
 
-<<<<<<< HEAD
-function Stats() {
-  return (
-    <section className="stats">
-
-      <div className="stat-card">
-        <h2>500+</h2>
-        <p>Parking Lots</p>
-      </div>
-
-      <div className="stat-card">
-        <h2>10K+</h2>
-        <p>Happy Users</p>
-      </div>
-
-      <div className="stat-card">
-        <h2>98%</h2>
-        <p>Success Rate</p>
-      </div>
-
-      <div className="stat-card">
-        <h2>24/7</h2>
-        <p>Support</p>
-      </div>
-
-=======
 // Real numbers from the API (the original had hard-coded marketing figures)
 function Stats({ lots = [] }) {
   const total = lots.reduce((s, l) => s + (l.live?.total || 0), 0);
@@ -35,13 +9,8 @@ function Stats({ lots = [] }) {
   return (
     <section className="stats">
       {items.map(([v, l]) => (<div className="stat-card" key={l}><h2>{v}</h2><p>{l}</p></div>))}
->>>>>>> afafc7c (Update Smart Parking Spot Finder project)
     </section>
   );
 }
 
-<<<<<<< HEAD
 export default Stats;
-=======
-export default Stats;
->>>>>>> afafc7c (Update Smart Parking Spot Finder project)

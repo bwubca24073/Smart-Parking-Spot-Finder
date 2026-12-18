@@ -1,171 +1,4 @@
-<<<<<<< HEAD
-import { useParams, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
-import axios from "axios";
-
-function ParkingDetails() {
-
-  const { id } = useParams();
-
-  const navigate = useNavigate();
-
-  const [parking, setParking] = useState(null);
-
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-
-    const fetchParking = async () => {
-
-      try {
-
-        const res = await axios.get(
-          `http://localhost:5000/api/parking/${id}`
-        );
-
-        setParking(res.data);
-
-      }
-
-      catch (error) {
-
-        console.log(error);
-
-      }
-
-      finally {
-
-        setLoading(false);
-
-      }
-
-    };
-
-    fetchParking();
-
-  }, [id]);
-
-  if (loading) {
-
-    return <h2 style={{ padding: "40px" }}>Loading...</h2>;
-
-  }
-
-  if (!parking) {
-
-    return <h2 style={{ padding: "40px" }}>Parking Not Found</h2>;
-
-  }
-
-  return (
-
-    <div
-      style={{
-        maxWidth: "900px",
-        margin: "120px auto",
-        padding: "30px",
-        background: "#fff",
-        borderRadius: "18px",
-        boxShadow: "0 10px 30px rgba(0,0,0,.1)"
-      }}
-    >
-
-      <img
-  src={
-    parking.image ||
-    "https://images.unsplash.com/photo-1506521781263-d8422e82f27a?w=1200"
-  }
-  alt={parking.name}
-  style={{
-    width: "100%",
-    height: "350px",
-    objectFit: "cover",
-    borderRadius: "16px",
-    marginBottom: "25px",
-  }}
-/>
-
-<h1>{parking.name}</h1>
-
-<hr />
-
-      <div style={{ marginTop: "25px", lineHeight: "2" }}>
-
-  <h3>📍 {parking.address}</h3>
-
-  <h2 style={{ color: "#2563eb" }}>
-    ₹{parking.price} / hour
-  </h2>
-
-  <p>
-    🚗 <strong>Total Slots:</strong> {parking.totalSlots}
-  </p>
-
-  <p>
-    🟢 <strong>Available Slots:</strong> {parking.availableSlots}
-  </p>
-
-  <p>
-    ⭐ Rating: 4.8 / 5
-  </p>
-
-  <p>
-    🔒 CCTV Protected
-  </p>
-
-  <p>
-    ⚡ EV Charging Available
-  </p>
-
-</div>
-
-      <div
-  style={{
-    display: "flex",
-    gap: "15px",
-    marginTop: "30px",
-  }}
->
-
-  <button
-    onClick={() => navigate("/parking")}
-    style={{
-      padding: "12px 25px",
-      border: "none",
-      background: "#6b7280",
-      color: "white",
-      borderRadius: "10px",
-      cursor: "pointer",
-    }}
-  >
-    ← Back
-  </button>
-
-  <button
-    style={{
-      padding: "12px 25px",
-      border: "none",
-      background: "#2563eb",
-      color: "white",
-      borderRadius: "10px",
-      cursor: "pointer",
-      fontWeight: "bold",
-    }}
-  >
-    🚗 Book Now
-  </button>
-
-</div>
-
-    </div>
-
-  );
-
-}
-
-export default ParkingDetails;
-=======
-import { useCallback, useEffect, useMemo, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { MapContainer, TileLayer, Marker } from "react-leaflet";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -202,6 +35,7 @@ export default function ParkingDetails() {
   const [startMs, setStartMs] = useState(Number(sp.get("start")) || snapUp(nowMs()));
   const [duration, setDuration] = useState(Number(sp.get("duration")) || 120);
   const [vehicleType, setVehicleType] = useState(sp.get("vehicle") || "car");
+  const [selectedSlot, setSelectedSlot] = useState(null);
   const [plate, setPlate] = useState("");
   const [pay, setPay] = useState("upi");
 
@@ -221,8 +55,9 @@ export default function ParkingDetails() {
   const w = lot?.window;
   const slotsGrid = useMemo(() => {
     if (!lot || lot.totalSlots > 200) return null;
+    if (w.slots) return w.slots.map((slot) => ({ n: slot.number, status: slot.status }));
     const taken = new Set(w.takenSlots);
-    return Array.from({ length: lot.totalSlots }, (_, i) => ({ n: i + 1, taken: taken.has(i + 1) }));
+    return Array.from({ length: lot.totalSlots }, (_, i) => ({ n: i + 1, status: taken.has(i + 1) ? "booked" : "available" }));
   }, [lot, w]);
 
   const chart = forecast.map((f) => ({ h: fmtTime(f.hour).replace(":00", ""), occupied: f.expectedOccupied, status: f.status, booked: f.booked }));
@@ -232,10 +67,11 @@ export default function ParkingDetails() {
     setFormErr("");
     if (!user) { nav("/login", { state: { from: loc.pathname + loc.search } }); return; }
     if (!PLATE.test(plate.trim())) { setFormErr("Enter a valid vehicle number, e.g. WB 02 AB 1234"); return; }
+    if (!selectedSlot || !slotsGrid?.some((slot) => slot.n === selectedSlot && slot.status === "available")) { setFormErr("Select an available parking slot"); return; }
     setBusy(true);
     let pendingBookingId = null;
     try {
-      const { data: booking } = await api.post("/bookings", { parkingId: id, startTime: startMs, durationMinutes: duration, vehicleNumber: plate, vehicleType, paymentMethod: pay });
+      const { data: booking } = await api.post("/bookings", { parkingId: id, slotNumber: selectedSlot, startTime: startMs, durationMinutes: duration, vehicleNumber: plate, vehicleType, paymentMethod: pay });
       pendingBookingId = booking._id;
       if (pay === "pay_at_venue") {
         toast.success(`Reserved! Slot ${booking.slotNumber} is yours.`);
@@ -245,7 +81,7 @@ export default function ParkingDetails() {
       const { data: order } = await api.post("/payments/order", { bookingId: booking._id });
       const Razorpay = await loadRazorpay();
       await new Promise((resolve, reject) => {
-        const checkout = new Razorpay({ key: order.keyId, amount: order.amount, currency: order.currency, name: "ParkPilot", description: `${lot.name} · Slot ${booking.slotNumber}`, order_id: order.orderId,
+        const checkout = new Razorpay({ key: order.keyId, amount: order.amount, currency: order.currency, name: "ParkPilot", description: `${lot.name} Â· Slot ${booking.slotNumber}`, order_id: order.orderId,
           prefill: { name: user.name, email: user.email },
           theme: { color: "#2563eb" },
           handler: async (response) => {
@@ -272,17 +108,19 @@ export default function ParkingDetails() {
     } finally { setBusy(false); }
   };
 
-  if (err) return <Layout><div className="alert">{err}</div><Link to="/parking" className="btn ghost mt">← Back to search</Link></Layout>;
+  if (err) return <Layout><div className="alert">{err}</div><Link to="/parking" className="btn ghost mt">â† Back to search</Link></Layout>;
   if (!lot) return <Layout><div className="spinner" /></Layout>;
 
   const q = w.quote;
   const soldOut = w.free < 1;
+  const selectedAvailable = !!selectedSlot && !!slotsGrid?.some((slot) => slot.n === selectedSlot && slot.status === "available");
 
   return (
     <Layout>
       <Link to={`/parking${sp.toString() ? "?" + sp.toString() : ""}`} className="muted small row" style={{ gap: 6, marginBottom: 14 }}><FaArrowLeft /> Back to results</Link>
       <div className="book-layout">
         <section>
+          <div className="alert info small mb"><b>Demo data:</b> this facility location may come from OpenStreetMap; slot availability is simulated for this demo.</div>
           <div className="hero-img" style={{ backgroundImage: `url(${lotImage(lot)})` }}>
             <div className="cap row between">
               <div><h1 style={{ margin: 0 }}>{lot.name}</h1><div className="muted">{lot.address}</div></div>
@@ -299,7 +137,7 @@ export default function ParkingDetails() {
           {lot.description && <div className="card mt"><h3>About</h3><p className="muted">{lot.description}</p></div>}
 
           <div className="card chart-card mt">
-            <h3>Expected occupancy – next 12 hours</h3>
+            <h3>Expected occupancy â€“ next 12 hours</h3>
             <ResponsiveContainer width="100%" height={230}>
               <BarChart data={chart}>
                 <CartesianGrid stroke="rgba(255,255,255,.07)" vertical={false} />
@@ -313,7 +151,7 @@ export default function ParkingDetails() {
 
           <div className="card mt"><h3>Location</h3>
             <div className="map-small"><MapContainer center={[lot.latitude, lot.longitude]} zoom={15} scrollWheelZoom={false} style={{ height: "100%" }}>
-              <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="© OpenStreetMap" /><Marker position={[lot.latitude, lot.longitude]} /></MapContainer></div>
+              <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="Â© OpenStreetMap" /><Marker position={[lot.latitude, lot.longitude]} /></MapContainer></div>
             <a className="btn ghost sm mt" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/dir/?api=1&destination=${lot.latitude},${lot.longitude}`}>Get directions</a>
           </div>
         </section>
@@ -327,7 +165,7 @@ export default function ParkingDetails() {
             </label>
             <div className="form-grid">
               <label className="f">Duration<select className="input" value={duration} onChange={(e) => setDuration(Number(e.target.value))}>{DURATIONS.map(([m, l]) => <option key={m} value={m}>{l}</option>)}</select></label>
-              <label className="f">Vehicle<select className="input" value={vehicleType} onChange={(e) => setVehicleType(e.target.value)}><option value="car">Car</option><option value="suv">SUV (+30%)</option><option value="bike">Bike (−50%)</option></select></label>
+              <label className="f">Vehicle<select className="input" value={vehicleType} onChange={(e) => setVehicleType(e.target.value)}><option value="car">Car</option><option value="suv">SUV (+30%)</option><option value="bike">Bike (âˆ’50%)</option></select></label>
             </div>
             <label className="f">Vehicle number
               <input className="input" placeholder="WB 02 AB 1234" value={plate} onChange={(e) => setPlate(e.target.value.toUpperCase())} maxLength={15} />
@@ -336,30 +174,30 @@ export default function ParkingDetails() {
               <select className="input" value={pay} onChange={(e) => setPay(e.target.value)}><option value="upi">UPI</option><option value="card">Card</option><option value="pay_at_venue">Pay at the gate</option></select>
             </label>
 
-            <div className="muted small">{fmtRange(w.startTime, w.endTime)} · <b style={{ color: soldOut ? "#fca5a5" : "#86efac" }}>{w.free} slot{w.free === 1 ? "" : "s"} free</b> for this time</div>
+            <div className="muted small">{fmtRange(w.startTime, w.endTime)} Â· <b style={{ color: soldOut ? "#fca5a5" : "#86efac" }}>{w.free} slot{w.free === 1 ? "" : "s"} free</b> for this time{selectedSlot ? ` Â· Slot #${selectedSlot} selected` : ""}</div>
 
             <div className="quote">
-              <div className="line"><span>{inr(q.baseRate)}/hr × {q.hours} h</span><span>{inr(q.timeAdjustedBase)}</span></div>
-              {q.vehicleMultiplier !== 1 && <div className="line"><span>Vehicle type</span><span>×{q.vehicleMultiplier}</span></div>}
-              {q.demandMultiplier > 1 && <div className="line surge"><span>High demand surge</span><span>×{q.demandMultiplier}</span></div>}
+              <div className="line"><span>{inr(q.baseRate)}/hr Ã— {q.hours} h</span><span>{inr(q.timeAdjustedBase)}</span></div>
+              {q.vehicleMultiplier !== 1 && <div className="line"><span>Vehicle type</span><span>Ã—{q.vehicleMultiplier}</span></div>}
+              {q.demandMultiplier > 1 && <div className="line surge"><span>High demand surge</span><span>Ã—{q.demandMultiplier}</span></div>}
               <div className="line total"><span>Total</span><span>{inr(q.total)}</span></div>
-              <div className="tiny muted">≈ {inr(q.effectiveHourly)}/hour · peak hours cost more, nights cost less</div>
+              <div className="tiny muted">â‰ˆ {inr(q.effectiveHourly)}/hour Â· peak hours cost more, nights cost less</div>
             </div>
 
             {formErr && <div className="alert" role="alert">{formErr}</div>}
-            <button className="btn block" disabled={busy || soldOut}>{soldOut ? "Fully booked for this time" : busy ? "Booking…" : user ? `Book & pay ${inr(q.total)}` : "Log in to book"}</button>
+            <button className="btn block" disabled={busy || soldOut || !selectedAvailable}>{soldOut ? "Fully booked for this time" : busy ? "Bookingâ€¦" : !selectedAvailable ? "Select an available slot" : user ? `Book & pay ${inr(q.total)}` : "Log in to book"}</button>
             <div className="tiny muted row" style={{ gap: 6 }}><FaLock /> Online payments are secured by Razorpay test/live checkout. Free cancellation up to 1 hour before start.</div>
           </form>
 
           {slotsGrid && (<>
             <hr className="sep" />
             <h3>Slot map for this time</h3>
-            <div className="slots">{slotsGrid.map((s) => <i key={s.n} className={s.taken ? "taken" : ""} title={s.taken ? `Slot ${s.n} taken` : `Slot ${s.n} free`}>{s.n}</i>)}</div>
-            <div className="tiny muted mt">Green = free, red = reserved. A free slot is assigned automatically when you book.</div>
+            <div className="slots">{slotsGrid.map((s) => <button type="button" key={s.n} className={`slot-${s.status} ${selectedSlot === s.n ? "slot-selected" : ""}`} disabled={s.status !== "available"} onClick={() => setSelectedSlot(s.n)} title={`Slot ${s.n}: ${s.status}`}>{s.n}</button>)}</div>
+            <div className="slot-legend tiny muted mt"><span><i className="slot-available" /> Available</span><span><i className="slot-booked" /> Booked</span><span><i className="slot-occupied" /> Occupied</span></div>
+            <div className="tiny muted mt">A free slot is assigned automatically when you book.</div>
           </>)}
         </aside>
       </div>
     </Layout>
   );
 }
->>>>>>> afafc7c (Update Smart Parking Spot Finder project)

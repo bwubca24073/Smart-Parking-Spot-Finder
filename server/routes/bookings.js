@@ -26,6 +26,7 @@ const isDup = (e) => e?.code === 11000 || e?.writeErrors?.some?.((w) => w.code =
 
 const createBody = z.object({
   parkingId: objectId,
+  slotNumber: z.number().int().min(1).max(2000).optional(),
   startTime: z.coerce.number().int(), // epoch ms, must sit on a :00/:30 boundary
   durationMinutes: z.number().int().min(30).max(1440).refine((m) => m % 30 === 0, "Duration must be a multiple of 30 minutes"),
   vehicleNumber: z
@@ -64,6 +65,8 @@ router.post("/", authenticate, validate({ body: createBody }), async (req, res) 
 
   const taken = new Set(await takenSlots(parking._id, startMs, endMs));
   if (taken.size >= parking.totalSlots) throw conflict("No slots left for that time. Try another time or lot.");
+  if (b.slotNumber && b.slotNumber > parking.totalSlots) throw bad("That slot does not exist at this parking facility");
+  if (b.slotNumber && taken.has(b.slotNumber)) throw conflict("That slot was just booked. Please choose another available slot.");
 
   const q = quote({
     pricePerHour: parking.pricePerHour, startMs, endMs, vehicleType: b.vehicleType,
@@ -77,7 +80,9 @@ router.post("/", authenticate, validate({ body: createBody }), async (req, res) 
   const buckets = bucketsForRange(startMs, endMs);
   const expireAt = new Date(endMs + 60 * 60000);
   let assigned = null;
-  for (let slot = 1; slot <= parking.totalSlots && !assigned; slot++) {
+  const candidates = b.slotNumber ? [b.slotNumber] : Array.from({ length: parking.totalSlots }, (_, i) => i + 1);
+  for (const slot of candidates) {
+    if (assigned) break;
     if (taken.has(slot)) continue;
     try {
       await SlotLock.insertMany(

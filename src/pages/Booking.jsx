@@ -39,7 +39,8 @@ function Booking() {
   // ==========================
 
   useEffect(() => {
-
+    // Legacy page retained for backwards-compatible imports.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchBookings();
 
   }, []);

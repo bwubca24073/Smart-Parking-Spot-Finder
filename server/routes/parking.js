@@ -8,11 +8,12 @@ const { validate, objectId, z } = require("../middleware/validate");
 const { authenticate, requireRole } = require("../middleware/auth");
 const { quote, VEHICLE_TYPES } = require("../lib/pricing");
 const { roundUpToBucket, BUCKET_MS } = require("../lib/buckets");
-const { liveStatus, reservedCountByLot, takenSlots, forecast } = require("../lib/availability");
+const { liveStatus, reservedCountByLot, takenSlots, slotStatuses, forecast } = require("../lib/availability");
 const { distanceKm } = require("../lib/geo");
 const { broadcastLot } = require("../lib/live");
 const { audit } = require("../lib/audit");
 const { notFound, conflict } = require("../lib/errors");
+const { importOpenStreetMapParking, geocodeOpenStreetMap } = require("../lib/overpass");
 
 const amenitiesSchema = z.object({
   cctv: z.boolean().default(false),
@@ -40,6 +41,7 @@ const lotBody = z.object({
 const searchQuery = z.object({
   lat: z.coerce.number().min(-90).max(90).optional(),
   lng: z.coerce.number().min(-180).max(180).optional(),
+  radius: z.coerce.number().int().min(250).max(10000).default(5000),
   start: z.coerce.number().int().optional(), // epoch ms
   duration: z.coerce.number().int().min(30).max(1440).default(60), // minutes
   vehicleType: z.enum(VEHICLE_TYPES).default("car"),
@@ -53,7 +55,7 @@ const norm = (v, min, max) => (max === min ? 0 : (v - min) / (max - min));
 
 // ───────────── Public: smart search ─────────────
 router.get("/", validate({ query: searchQuery }), async (req, res) => {
-  const { lat, lng, start, duration, vehicleType, q, maxPrice, features, sort } = req.valid.query;
+  const { lat, lng, radius, start, duration, vehicleType, q, maxPrice, features, sort } = req.valid.query;
   const filter = { isActive: true };
   if (q) filter.$or = [{ name: new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") }, { address: new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") }];
   if (maxPrice !== undefined) filter.pricePerHour = { $lte: maxPrice };
@@ -61,7 +63,16 @@ router.get("/", validate({ query: searchQuery }), async (req, res) => {
   for (const f of (features || "").split(",").map((s) => s.trim()).filter((f) => allowed.includes(f)))
     filter[`amenities.${f}`] = true;
 
-  const lots = await Parking.find(filter).lean();
+  let lots = await Parking.find(filter).lean();
+  if (lat !== undefined && lng !== undefined) {
+    const nearbyLots = lots.filter((lot) => distanceKm({ latitude: lat, longitude: lng }, lot) <= radius / 1000);
+    // A user may be outside demo Malda. Keep the page useful by falling back
+    // to MongoDB demo facilities when no location is inside the radius.
+    lots = nearbyLots.length || q ? nearbyLots : await Parking.find({
+      ...filter,
+      $or: [{ source: "demo" }, { source: { $exists: false } }],
+    }).lean();
+  }
   const startMs = start ? Math.max(start, roundUpToBucket(Date.now()) - BUCKET_MS) : roundUpToBucket(Date.now());
   const endMs = startMs + duration * 60000;
 
@@ -115,6 +126,39 @@ router.get("/", validate({ query: searchQuery }), async (req, res) => {
 
 // ───────────── Public: one lot ─────────────
 router.get(
+  "/nearby",
+  validate({ query: z.object({
+    lat: z.coerce.number().min(-90).max(90),
+    lng: z.coerce.number().min(-180).max(180),
+    radius: z.coerce.number().int().min(250).max(10000).default(5000),
+  }) }),
+  async (req, res) => {
+    let imported = [];
+    let warning = "";
+    try {
+      imported = await importOpenStreetMapParking(req.valid.query);
+    } catch (error) {
+      warning = "OpenStreetMap is temporarily unavailable; showing MongoDB demo facilities.";
+      console.warn("OSM nearby import skipped:", error.message);
+    }
+    for (const item of imported) {
+      await Parking.findOneAndUpdate(
+        { osmId: item.osmId },
+        { $set: item },
+        { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true }
+      );
+    }
+    res.json({ source: "openstreetmap", imported: imported.length, radius: req.valid.query.radius, fallback: true, warning });
+  }
+);
+
+router.get("/geocode", validate({ query: z.object({ q: z.string().trim().min(2).max(120) }) }), async (req, res) => {
+  const place = await geocodeOpenStreetMap(req.valid.query.q);
+  if (!place) return res.status(404).json({ message: "Location not found. Try a city, neighbourhood or landmark." });
+  res.json(place);
+});
+
+router.get(
   "/:id",
   validate({
     params: z.object({ id: objectId }),
@@ -130,14 +174,18 @@ router.get(
     const { start, duration, vehicleType } = req.valid.query;
     const startMs = start ? Math.max(start, roundUpToBucket(Date.now()) - BUCKET_MS) : roundUpToBucket(Date.now());
     const endMs = startMs + duration * 60000;
-    const [live, taken] = await Promise.all([liveStatus([lot]), takenSlots(lot._id, startMs, endMs)]);
+    const [live, taken, slots] = await Promise.all([
+      liveStatus([lot]),
+      takenSlots(lot._id, startMs, endMs),
+      slotStatuses(lot, startMs, endMs),
+    ]);
     const ratio = taken.length / lot.totalSlots;
     res.json({
       ...lot,
       live: live.get(String(lot._id)),
       window: {
         startTime: new Date(startMs), endTime: new Date(endMs),
-        takenSlots: taken, free: lot.totalSlots - taken.length,
+        takenSlots: taken, slots, free: slots.filter((slot) => slot.status === "available").length,
         quote: quote({ pricePerHour: lot.pricePerHour, startMs, endMs, vehicleType, occupancyRatio: ratio, tzOffsetMin: env.TZ_OFFSET_MIN }),
       },
     });
@@ -151,6 +199,28 @@ router.get("/:id/forecast", validate({ params: z.object({ id: objectId }) }), as
 });
 
 // ───────────── Admin only: manage lots ─────────────
+// Import real parking locations from OpenStreetMap into MongoDB. Availability
+// remains demo data and is never inferred from OSM.
+router.post("/import-osm", authenticate, requireRole("admin"), validate({
+  body: z.object({
+    latitude: z.number().min(-90).max(90),
+    longitude: z.number().min(-180).max(180),
+    radius: z.number().int().min(250).max(10000).default(5000),
+  }),
+}), async (req, res) => {
+  const imported = await importOpenStreetMapParking(req.valid.body);
+  const saved = [];
+  for (const item of imported) {
+    const lot = await Parking.findOneAndUpdate(
+      { osmId: item.osmId },
+      { $set: item },
+      { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true }
+    );
+    saved.push(lot);
+  }
+  res.json({ source: "openstreetmap", count: saved.length, lots: saved });
+});
+
 router.post("/", authenticate, requireRole("admin"), validate({ body: lotBody }), async (req, res) => {
   const lot = await Parking.create(req.valid.body);
   audit(req, "parking.create", { target: String(lot._id), meta: { name: lot.name } });

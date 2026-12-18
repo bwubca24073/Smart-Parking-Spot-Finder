@@ -1,69 +1,4 @@
-<<<<<<< HEAD
-import { useState } from "react";
-
-import Navbar from "../components/Navbar";
-import SearchBar from "../components/SearchBar";
-import ParkingCard from "../components/ParkingCard";
-
-function Parking() {
-
-  const [searchText, setSearchText] = useState("");
-
-  return (
-
-    <>
-
-      <Navbar />
-
-      <div style={{ marginTop: "120px" }}>
-
-  <div
-    style={{
-      textAlign: "center",
-      marginBottom: "40px",
-    }}
-  >
-    <h1
-      style={{
-        fontSize: "42px",
-        fontWeight: "700",
-        color: "#174a9b",
-      }}
-    >
-      Find Your Perfect Parking Spot 🚗
-    </h1>
-
-    <p
-      style={{
-        color: "#64748b",
-        fontSize: "18px",
-        marginTop: "10px",
-      }}
-    >
-      Search, compare and reserve nearby parking spaces instantly.
-    </p>
-  </div>
-
-        <SearchBar
-          searchText={searchText}
-          setSearchText={setSearchText}
-        />
-
-        <ParkingCard
-          searchText={searchText}
-        />
-
-      </div>
-
-    </>
-
-  );
-
-}
-
-export default Parking;
-=======
-import { useCallback, useEffect, useMemo, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { FaCrosshairs, FaSearch } from "react-icons/fa";
 import Layout from "../components/Layout";
@@ -103,6 +38,32 @@ export default function Parking() {
   const key = sp.toString();
   const loading = loadedKey !== key;
 
+  // View Parkings can be opened directly without going through the home search.
+  // Ask for location here so the page still becomes a nearby search.
+  useEffect(() => {
+    if (f.lat || f.lng || !navigator.geolocation) return undefined;
+    navigator.geolocation.getCurrentPosition(
+      (p) => set({ lat: p.coords.latitude.toFixed(5), lng: p.coords.longitude.toFixed(5) }),
+      () => {},
+      { timeout: 6000 }
+    );
+    return undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [f.lat, f.lng]);
+
+  useEffect(() => {
+    if (f.lat || f.lng || !f.q) return undefined;
+    let alive = true;
+    api.get("/parking/geocode", { params: { q: f.q } }).then(({ data }) => {
+      if (alive) {
+        setQText("");
+        set({ q: "", lat: data.latitude.toFixed(5), lng: data.longitude.toFixed(5) });
+      }
+    }).catch(() => {});
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [f.q, f.lat, f.lng]);
+
   useEffect(() => {
     let alive = true;
     const params = { duration: f.duration, vehicleType: f.vehicle, sort: f.sort, start: startMs };
@@ -110,10 +71,18 @@ export default function Parking() {
     if (f.maxPrice) params.maxPrice = f.maxPrice;
     if (f.features.length) params.features = f.features.join(",");
     if (f.lat && f.lng) { params.lat = f.lat; params.lng = f.lng; }
-    api.get("/parking", { params })
-      .then((r) => { if (alive) { setLots(r.data); setError(""); } })
-      .catch((e) => alive && setError(errMsg(e)))
-      .finally(() => alive && setLoadedKey(key));
+    const fetchResults = () => api.get("/parking", { params: { ...params, radius: 5000 }, timeout: 9000 });
+    // MongoDB is the reliable fallback and is rendered first. OSM enrichment
+    // runs in the background and refreshes the same result set when available.
+    fetchResults()
+      .then((r) => { if (alive) { setLots(r.data); setError(""); setLoadedKey(key); } })
+      .catch((e) => { if (alive) { setError(errMsg(e)); setLoadedKey(key); } });
+    if (f.lat && f.lng) {
+      api.get("/parking/nearby", { params: { lat: f.lat, lng: f.lng, radius: 5000 }, timeout: 9000 })
+        .then(() => fetchResults())
+        .then((r) => { if (alive && r) { setLots(r.data); setError(""); } })
+        .catch(() => {});
+    }
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
@@ -137,6 +106,7 @@ export default function Parking() {
     <Layout>
       <h1>Find parking</h1>
       <p className="sub">Prices and availability are calculated for the exact time you choose.</p>
+      <div className="alert info mb"><b>Demo availability:</b> slot states are simulated from reservations and optional demo sensor data. They are not real-time facility availability.</div>
 
       <div className="card filters mb">
         <div className="filter-grid">
@@ -151,11 +121,11 @@ export default function Parking() {
           <label className="f">Vehicle
             <select className="input" value={f.vehicle} onChange={(e) => set({ vehicle: e.target.value })}><option value="car">Car</option><option value="suv">SUV</option><option value="bike">Bike</option></select>
           </label>
-          <label className="f">Max ₹/hour<input className="input" type="number" min="0" placeholder="Any" value={f.maxPrice} onChange={(e) => set({ maxPrice: e.target.value })} /></label>
+          <label className="f">Max â‚¹/hour<input className="input" type="number" min="0" placeholder="Any" value={f.maxPrice} onChange={(e) => set({ maxPrice: e.target.value })} /></label>
           <label className="f">Sort by
             <select className="input" value={f.sort} onChange={(e) => set({ sort: e.target.value })}>{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
           </label>
-          <button className="btn ghost" onClick={locate} disabled={locating}><FaCrosshairs /> {f.lat ? "Location set" : locating ? "Locating…" : "Use my location"}</button>
+          <button className="btn ghost" onClick={locate} disabled={locating}><FaCrosshairs /> {f.lat ? "Location set" : locating ? "Locatingâ€¦" : "Use my location"}</button>
         </div>
         <div className="feature-pills">
           {AMENITY_ITEMS.map(([k, label, Icon]) => (
@@ -171,7 +141,7 @@ export default function Parking() {
         <div className="empty"><FaSearch size={28} /><h3>No parking matches those filters</h3><p>Try a different time, remove a feature filter, or raise your price limit.</p></div>
       ) : (
         <>
-          <p className="muted small mb">{lots.length} lot{lots.length > 1 ? "s" : ""} · live availability <span className="dot" /></p>
+          <p className="muted small mb">{lots.length} lot{lots.length > 1 ? "s" : ""} Â· live availability <span className="dot" /></p>
           <div className="grid grid-3" style={{ opacity: loading ? 0.6 : 1, transition: ".2s" }}>
             {lots.map((l) => <LotCard key={l._id} lot={l} isFav={ids.has(l._id)} onToggleFav={toggle} search={search} />)}
           </div>
@@ -180,4 +150,3 @@ export default function Parking() {
     </Layout>
   );
 }
->>>>>>> afafc7c (Update Smart Parking Spot Finder project)
